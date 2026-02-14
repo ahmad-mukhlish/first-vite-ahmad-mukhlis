@@ -1,24 +1,35 @@
-import './style.css'
-import javascriptLogo from './javascript.svg'
-import viteLogo from '/vite.svg'
-import { setupCounter } from './counter.js'
+async function getData() {
+  try {
+    const response = await fetch(
+      "https://v1.appbackend.io/v1/rows/M0ZrV1boJnVZ",
+    );
+    const responseJson = await response.json();
+    return responseJson;
+  } catch (error) {
+    return { data: [] };
+  }
+}
 
-document.querySelector('#app').innerHTML = `
-  <div>
-    <a href="https://vite.dev" target="_blank">
-      <img src="${viteLogo}" class="logo" alt="Vite logo" />
-    </a>
-    <a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript" target="_blank">
-      <img src="${javascriptLogo}" class="logo vanilla" alt="JavaScript logo" />
-    </a>
-    <h1>Hello Vite!</h1>
-    <div class="card">
-      <button id="counter" type="button"></button>
-    </div>
-    <p class="read-the-docs">
-      Click on the Vite logo to learn more
-    </p>
-  </div>
-`
+async function main() {
+  const res = await getData();
+  if (res.status === "error" || res.data.length === 0) {
+    document.body.innerText = "Error fetching data";
+  }
 
-setupCounter(document.querySelector('#counter'))
+  res.data.forEach((element) => {
+    const p = document.createElement("div");
+
+    const title = document.createElement("h2");
+    title.textContent = element.title;
+
+    const name = document.createElement("h3");
+    name.textContent = element.name;
+
+    document.body.appendChild(title);
+    document.body.appendChild(name);
+  });
+
+  console.log(res);
+}
+
+main();
